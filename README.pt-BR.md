@@ -21,7 +21,7 @@ Funciona com Claude Code, Cursor, Codex e qualquer agente que leia arquivos `SKI
 /plugin install go-skills@go-skills
 ```
 
-As skills carregam sozinhas quando a tarefa corresponde, ou pelo nome: `/go-skills:errors`. As atualizações chegam a cada release.
+As skills carregam sozinhas quando a tarefa corresponde, ou pelo nome: `/go-skills:errors`. Uma nota curta no início da sessão ([`hooks/session-context.md`](hooks/session-context.md)) lista as skills e diz ao agente para carregar a certa antes de escrever Go. As atualizações chegam a cada release.
 
 ### Claude Code, copiando os arquivos
 
@@ -55,9 +55,9 @@ Copie a pasta `skills/` para o local de onde o seu agente carrega skills, ou apo
 
 ## Skills
 
-> A v1, a v1.1 e a v2 estão prontas: 24 skills. Novas skills entram uma por PR.
+> 24 skills, agrupadas pela leva em que foram escritas; todas saíram na 0.3.0. Novas skills entram uma por PR.
 
-### v1
+### Base
 
 | Skill | Use quando | Status |
 |---|---|---|
@@ -70,7 +70,7 @@ Copie a pasta `skills/` para o local de onde o seu agente carrega skills, ou apo
 | [secure-defaults](skills/secure-defaults/SKILL.md) | Gerar tokens, abrir caminhos vindos do usuário, configurar TLS, criptografar, renderizar HTML, definir cookies | Pronta |
 | [testing](skills/testing/SKILL.md) | Escrever ou revisar testes: dublês, testes de banco, código dependente de tempo, HTTP end-to-end, fuzzing, benchmarks | Pronta |
 
-### v1.1
+### Dados e operação
 
 | Skill | Use quando | Status |
 |---|---|---|
@@ -83,7 +83,7 @@ Copie a pasta `skills/` para o local de onde o seu agente carrega skills, ou apo
 | [outbound-http-client](skills/outbound-http-client/SKILL.md) | Chamar outro serviço por HTTP: montar client e transport, ler corpos de resposta, buscar URLs vindas do usuário | Pronta |
 | [go-version-policy](skills/go-version-policy/SKILL.md) | Escolher as linhas `go` e `toolchain`, atualizar o Go, definir `GOTOOLCHAIN` no CI, fixar ferramentas | Pronta |
 
-### v2
+### Especializadas
 
 | Skill | Use quando | Status |
 |---|---|---|
@@ -144,6 +144,14 @@ Skills são curtas de propósito (100 a 400 linhas). Se uma passar disso, ela é
 - **Biblioteca padrão primeiro.** Pacotes de terceiros só aparecem onde a biblioteca padrão não tem resposta razoável (`pgx`, `errgroup`), e a skill explica por quê.
 - **Go atual.** `log/slog`, generics, `errors.Join`, range-over-func. Os exemplos exigem Go 1.26 ou superior (a versão mais antiga que ainda recebe correções de segurança); o CI também testa contra a última versão estável.
 - **Exemplos rodam.** O CI executa `gofmt`, `go vet` e `go test` em todo exemplo bom, e `go build` em todo exemplo ruim.
+
+---
+
+## Versões
+
+Atual: **0.4.1** (2026-10-18). A 0.4.0 e a 0.4.1 nunca ganharam tag; a última tag do git é `v0.3.0`. Todas as mudanças estão no [CHANGELOG](CHANGELOG.pt-BR.md).
+
+Cada skill tem `metadata.verified`, a data em que os fatos dela foram conferidos pela última vez na documentação oficial. As skills são revisadas, no máximo, a cada seis meses; o job mensal de atualização falha quando uma passa disso, ou quando o piso do Go perde o suporte de segurança.
 
 ---
 

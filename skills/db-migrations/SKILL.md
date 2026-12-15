@@ -11,6 +11,8 @@ metadata:
 
 Every schema change in a Go service needs a tool that applies it, a place in the deploy where it runs, and a shape that keeps the running service working while it happens. The failures are rarely in the SQL itself: ten replicas racing for the same `ALTER` on startup, a rollout stuck in `CrashLoopBackOff` because a migration outlived the liveness probe, an `ALTER TABLE` waiting for a lock while every query on the table queues behind it, a rename that breaks the pods of the previous release that are still serving, an index build that fails because it ran inside a transaction. This skill fixes the tool (goose v3), where migrations run (a separate step, before the rollout) and how each migration is written so it is safe on a table under load. How the service's pool is configured is [`postgres-pgx-pool`](../postgres-pgx-pool/SKILL.md); how queries and transactions are written is `sql-queries-and-transactions`.
 
+Database side: the engine-level reasoning lives in [db-skills](https://github.com/rafapeixer/db-skills), which applies to any language. Use `pg-online-migrations` for which DDL locks what and how to change a live table, `pg-keys-and-types` for keys and column types, and `db-migration-replay` to measure a migration against a throwaway local copy before it ships. This skill covers only the Go side: goose, embedding and where the migration runs in the deploy.
+
 ## The rule
 
 1. Write migrations as goose v3 SQL files embedded with `//go:embed` and apply them through `goose.NewProvider` with a Postgres locker, not through the package-level `goose.Up` API.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks that every skill follows the format described in CLAUDE.md:
 # frontmatter, required sections in order, length, rule and checklist counts,
-# example folders, and presence in both README indexes.
+# example folders, presence in both README indexes and in the session hook.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -130,7 +130,17 @@ for dir in "${skills[@]}"; do
       fail "$skill" "not listed in $readme"
     fi
   done
+
+  # The session-start note must name every skill, or the agent is never reminded of it.
+  if ! grep -qF "\`$skill\`" hooks/session-context.md; then
+    fail "$skill" "not listed in hooks/session-context.md"
+  fi
 done
+
+# Every plugin ships the session hook that prints hooks/session-context.md.
+if ! grep -qF 'hooks/session-context.md' hooks/hooks.json 2>/dev/null; then
+  fail "hooks" "hooks/hooks.json must print hooks/session-context.md at SessionStart"
+fi
 
 # The two READMEs must keep the same structure.
 en=$(grep -c '^## ' README.md || true)

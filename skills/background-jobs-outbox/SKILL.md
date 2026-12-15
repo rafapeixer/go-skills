@@ -11,6 +11,8 @@ metadata:
 
 Some work must happen because a row was written, but not inside the request that wrote it: send the receipt, call the payment provider's webhook, publish `order.placed` to the broker, resize the upload. `sql-queries-and-transactions` already forbids doing that work inside the transaction and says to write it down instead. This skill covers the other half: where that written-down work lives, which process picks it up, how several replicas share it without doing it twice or not at all, and what happens when it fails, when a pod dies mid-job and when the deploy sends SIGTERM. Get it wrong and the failure is silent: receipts that never go out because a notification had no listener, receipts for orders that were rolled back, two replicas charging the same card, or 10,000 goroutines queueing on a 20-connection pool after an outage. Pool sizing belongs to `postgres-pgx-pool` and goroutine ownership to `concurrency`; this skill applies both to workers.
 
+Database side: the engine-level reasoning lives in [db-skills](https://github.com/rafapeixer/db-skills), which applies to any language. Use `pg-transactions-and-locking` for `FOR UPDATE SKIP LOCKED` queues, advisory locks behind PgBouncer and retrying the whole transaction, and `pg-vacuum-and-bloat` for a queue table that churns rows. This skill covers only the Go side: River, the outbox relay and worker shutdown.
+
 ## The rule
 
 1. Enqueue background work in the same transaction as the business write, with River's `InsertTx` or an `INSERT` into an outbox table, never on the pool before `COMMIT` or after it.

@@ -11,6 +11,8 @@ metadata:
 
 Once the pool exists (see `postgres-pgx-pool`), every feature adds queries and transactions, and the way they are written decides how the service behaves when the table holds ten million rows instead of ten. The failures do not show up in a demo: hand-written `Scan` code that breaks when a column is added, a sort parameter that becomes SQL injection, page 5,000 that takes seconds, a list endpoint that fires a query per row, a deadlock that surfaces as a 500 instead of being retried, and a transaction that holds row locks while it waits on a mail service. This skill fixes how queries are written and generated, how they take input, how lists are paged and loaded, and how transactions are run, retried and bounded. Pool sizing and exec modes belong to `postgres-pgx-pool`; schema changes belong to migrations.
 
+Database side: the engine-level reasoning lives in [db-skills](https://github.com/rafapeixer/db-skills), which applies to any language. Use `pg-query-patterns` for pagination, child rows, bulk inserts and upserts, `pg-transactions-and-locking` for isolation, row locks and retries, and `pg-indexing` for the index each query needs. This skill covers only the Go side: sqlc, pgx and the transaction helpers.
+
 ## The rule
 
 1. Write queries in `.sql` files and generate their Go code with sqlc (`sql_package: "pgx/v5"`), and for the rare query sqlc cannot express, scan with `pgx.CollectRows` and `pgx.RowToStructByName`, never with an ORM or a hand-written `Scan` loop.

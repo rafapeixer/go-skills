@@ -21,7 +21,7 @@ Works with Claude Code, Cursor, Codex and any agent that reads `SKILL.md` files.
 /plugin install go-skills@go-skills
 ```
 
-Skills load automatically when the task matches, or by name: `/go-skills:errors`. Updates arrive with each release.
+Skills load automatically when the task matches, or by name: `/go-skills:errors`. A short note at session start ([`hooks/session-context.md`](hooks/session-context.md)) lists the skills and tells the agent to load the matching one before writing Go. Updates arrive with each release.
 
 ### Claude Code, copying the files
 
@@ -55,9 +55,9 @@ Copy the `skills/` folder into wherever your agent loads skills from, or point i
 
 ## Skills
 
-> v1, v1.1 and v2 are ready: 24 skills. New skills are added one per PR.
+> 24 skills, grouped by the wave they were written in; all of them shipped in 0.3.0. New skills are added one per PR.
 
-### v1
+### Core
 
 | Skill | Use when | Status |
 |---|---|---|
@@ -70,7 +70,7 @@ Copy the `skills/` folder into wherever your agent loads skills from, or point i
 | [secure-defaults](skills/secure-defaults/SKILL.md) | Generating tokens, opening user-supplied paths, configuring TLS, encrypting, rendering HTML, setting cookies | Ready |
 | [testing](skills/testing/SKILL.md) | Writing or reviewing tests: test doubles, database tests, time-dependent code, end-to-end HTTP, fuzzing, benchmarks | Ready |
 
-### v1.1
+### Data and operations
 
 | Skill | Use when | Status |
 |---|---|---|
@@ -83,7 +83,7 @@ Copy the `skills/` folder into wherever your agent loads skills from, or point i
 | [outbound-http-client](skills/outbound-http-client/SKILL.md) | Calling another service over HTTP: building the client and transport, reading bodies, fetching user-supplied URLs | Ready |
 | [go-version-policy](skills/go-version-policy/SKILL.md) | Choosing the `go` and `toolchain` lines, upgrading Go, setting `GOTOOLCHAIN` in CI, pinning tools | Ready |
 
-### v2
+### Specialized
 
 | Skill | Use when | Status |
 |---|---|---|
@@ -142,6 +142,14 @@ Skills are deliberately short (100 to 400 lines). If one grows past that, it get
 - **Standard library first.** Third-party packages appear only where the standard library has no reasonable answer (`pgx`, `errgroup`), and the skill says why.
 - **Current Go.** `log/slog`, generics, `errors.Join`, range-over-func. Examples require Go 1.26 or later (the oldest release still receiving security fixes); CI also tests against the latest stable release.
 - **Examples run.** CI executes `gofmt`, `go vet` and `go test` on every good example, and `go build` on every bad one.
+
+---
+
+## Versions
+
+Current: **0.4.1** (2026-10-18). 0.4.0 and 0.4.1 were never tagged; the last git tag is `v0.3.0`. Every change is in the [CHANGELOG](CHANGELOG.md).
+
+Each skill carries `metadata.verified`, the date its facts were last checked against the official documentation. Skills are re-checked at least every six months; the monthly freshness job fails when one is older, or when the Go floor loses security support.
 
 ---
 

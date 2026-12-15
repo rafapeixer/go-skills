@@ -14,6 +14,10 @@ As entradas anteriores a 2026-12-15 foram escritas depois, a partir do históric
 
 ## [Unreleased]
 
+## [0.5.0] — 2026-12-15
+
+Primeira tag desde a v0.3.0: este release também entrega as mudanças da 0.4.0 e da 0.4.1 abaixo.
+
 ### Added
 - Hook de sessão (`hooks/hooks.json`, `hooks/session-context.md`): uma nota curta no início da sessão lista todas as skills e diz ao agente para carregar a certa; o `validate.sh` falha se faltar alguma.
 - Ponteiros para as skills correspondentes do [db-skills](https://github.com/rafapeixer/db-skills) em `postgres-pgx-pool`, `sql-queries-and-transactions`, `db-migrations` e `background-jobs-outbox`. Regras e exemplos não mudaram.
@@ -59,7 +63,8 @@ Nunca ganhou tag: o `plugin.json` subiu no commit `ebaab55`, mas não existe tag
 - Primeiro release com tag: 24 skills, cada uma com exemplos bom e ruim que rodam no CI.
 - `validate.sh`, `test-examples.sh` e `check-freshness.sh`: formato das seções, trechos que precisam existir nos exemplos testados, o piso do Go e a idade do `metadata.verified`.
 
-[Unreleased]: https://github.com/rafapeixer/go-skills/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/rafapeixer/go-skills/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/rafapeixer/go-skills/compare/v0.3.0...v0.5.0
 [0.4.1]: https://github.com/rafapeixer/go-skills/commit/c7468ab103a5aa2b482880c7092407b8f331f901
 [0.4.0]: https://github.com/rafapeixer/go-skills/commit/ebaab55e8f8b29d9ea2af2e402d9c511a9be6716
 [0.3.0]: https://github.com/rafapeixer/go-skills/releases/tag/v0.3.0

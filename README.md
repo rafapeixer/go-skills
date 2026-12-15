@@ -147,7 +147,7 @@ Skills are deliberately short (100 to 400 lines). If one grows past that, it get
 
 ## Versions
 
-Current: **0.4.1** (2026-10-18). 0.4.0 and 0.4.1 were never tagged; the last git tag is `v0.3.0`. Every change is in the [CHANGELOG](CHANGELOG.md).
+Current: **0.5.0** (2026-12-15). It includes 0.4.0 and 0.4.1, which were never tagged. Every change is in the [CHANGELOG](CHANGELOG.md).
 
 Each skill carries `metadata.verified`, the date its facts were last checked against the official documentation. Skills are re-checked at least every six months; the monthly freshness job fails when one is older, or when the Go floor loses security support.
 

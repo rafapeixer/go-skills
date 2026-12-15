@@ -20,11 +20,17 @@ go-skills/
 ├── LICENSE                      # MIT
 ├── CONTRIBUTING.md              # how to propose or change a skill (English)
 ├── CONTRIBUTING.pt-BR.md        # same content in Portuguese
+├── CHANGELOG.md                 # Keep a Changelog, one line per change under [Unreleased] (English)
+├── CHANGELOG.pt-BR.md           # same content in Portuguese
 ├── .gitignore
 │
 ├── .claude-plugin/
 │   ├── plugin.json              # makes the repo a Claude Code plugin; bump "version" on every release
 │   └── marketplace.json         # makes the repo its own marketplace (/plugin marketplace add rafapeixer/go-skills)
+│
+├── hooks/
+│   ├── hooks.json               # SessionStart hook that prints session-context.md
+│   └── session-context.md       # short note listing every skill; validate.sh fails if one is missing
 │
 ├── .claude/                     # for contributors working on this repo, not shipped to users
 │   ├── settings.json            # allows go build/vet/test, gofmt and the scripts without prompts
@@ -89,11 +95,11 @@ claude plugin eval . --runs 2 --allow-tools Write --trust-plugin --no-publish --
 
 A new skill should come with at least one case whose graders fail on the mistake the skill prevents. `evals/results/` is gitignored.
 
-The catalog is released in waves. Each skill is added in its own PR.
+The catalog was written in three waves, all shipped in release 0.3.0. Each skill is added in its own PR. The wave names group the README index; they are not versions. The only version is the SemVer in `.claude-plugin/plugin.json`, which matches the git tag, and every change is recorded in `CHANGELOG.md` and `CHANGELOG.pt-BR.md`.
 
-- **v1:** `project-layout`, `errors`, `context-and-deadlines`, `concurrency`, `http-server`, `postgres-pgx-pool`, `secure-defaults`, `testing`.
-- **v1.1:** `sql-queries-and-transactions`, `db-migrations`, `logging-slog`, `ci-guardrails`, `container-runtime-tuning`, `overload-protection`, `outbound-http-client`, `go-version-policy`.
-- **v2:** `observability-otel`, `performance-profiling`, `sqlite-single-node`, `background-jobs-outbox`, `scale-to-zero`, `json-v2`, `wasm-plugins`, `mcp-server-go`.
+- **Core:** `project-layout`, `errors`, `context-and-deadlines`, `concurrency`, `http-server`, `postgres-pgx-pool`, `secure-defaults`, `testing`.
+- **Data and operations:** `sql-queries-and-transactions`, `db-migrations`, `logging-slog`, `ci-guardrails`, `container-runtime-tuning`, `overload-protection`, `outbound-http-client`, `go-version-policy`.
+- **Specialized:** `observability-otel`, `performance-profiling`, `sqlite-single-node`, `background-jobs-outbox`, `scale-to-zero`, `json-v2`, `wasm-plugins`, `mcp-server-go`.
 
 Deliberately out of the catalog until they mature: Go services as WASI components (no `wasip2` port), writing eBPF programs, eBPF auto-instrumentation as a default, `runtime/secret`, SIMD, arenas, carbon-aware scheduling, OTel profiles.
 
@@ -171,6 +177,8 @@ Length target: 100 to 400 lines per `SKILL.md`. Never pad a skill to reach the m
 - One skill per PR. One logical change per commit.
 - Commit message format: `skill(errors): add rule on wrapping with operation name` or `docs(readme): update skill index`.
 - A PR adding a skill must also add it to the README index, in both `README.md` and `README.pt-BR.md`.
+- A PR adding a skill must also add it to `hooks/session-context.md`.
+- Every PR adds one line under `## [Unreleased]` in both `CHANGELOG.md` and `CHANGELOG.pt-BR.md`. A release turns it into `## [X.Y.Z] — YYYY-MM-DD`, bumps `plugin.json` and creates the tag `vX.Y.Z` in the same step; never bump the version without the tag.
 
 ## How agents should use this repo as a consumer
 

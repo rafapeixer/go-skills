@@ -43,11 +43,11 @@ Verified separately, 3 runs:
 
 One caveat: in the 8-replica scenario (S2), one of 5 tuned runs hit a database slowdown that filled the pools (65 connections) and produced 0.5% errors; the other 4 were clean, and the go-skills version was clean in all 5. The logs show the database slowing down for every operation at once, not the service; it is recorded here because it happened.
 
-### The skills learn: v1 → v2 → v3
+### The skills learn: 0.3.0 → 0.4.0 → 0.4.1
 
 The tuned version's lessons became rules in the skills, and the same agent generated the service again from the same specification, with no manual changes afterwards:
 
-| | v1 (go-skills 0.3) | Hand-tuned | v2 (go-skills 0.4.0) | **v3 (go-skills 0.4.1)** |
+| | go-skills 0.3.0 | Hand-tuned | go-skills 0.4.0 | **go-skills 0.4.1** |
 |---|---|---|---|---|
 | Capacity within SLO, 3 runs | 5,000 · 5,000 · 5,000 | 10,000 · 8,000 · 10,000 | 4,000 · 4,000 · 4,000 | **10,000 · 10,000 · 10,000** |
 | 10,000 req/s | 17% errors | 0.65% | 16% | **0.09%** |
@@ -57,20 +57,20 @@ The tuned version's lessons became rules in the skills, and the same agent gener
 | p99 with pricing at 1.5 s | 1,594 ms | 3 ms | 2 ms | **2 ms** |
 | 8 replicas (S2) | clean | 1 run with 0.5% in 5 | clean | **clean**, 21 of 80 connections |
 
-- **v2** took the `LEFT JOIN LATERAL` query, the circuit breaker and the no-wait bulkhead from the skills, and got the lowest CPU per request. But it sized the pricing bulkhead at 64 from an assumed 1,000 calls/s per replica, a quarter of what the replica actually admits. Every one of its errors (25,000 in one run) was "bulkhead full", with idle CPU and p99 at 32 ms.
+- **0.4.0** (`impl/go-with-v2`) took the `LEFT JOIN LATERAL` query, the circuit breaker and the no-wait bulkhead from the skills, and got the lowest CPU per request. But it sized the pricing bulkhead at 64 from an assumed 1,000 calls/s per replica, a quarter of what the replica actually admits. Every one of its errors (25,000 in one run) was "bulkhead full", with idle CPU and p99 at 32 ms.
 - The `overload-protection` rule was corrected to **size from the peak the replica admits** (capacity × calls per request × latency), not from an assumed average.
-- **v3**, generated with the corrected rule, sized the bulkhead at 256 and beat the hand-tuned version on every row of the table.
+- **0.4.1** (`impl/go-with-v3`), generated with the corrected rule, sized the bulkhead at 256 and beat the hand-tuned version on every row of the table.
 
-With v3, EC2 comes to **2 × t4g.micro (US$ 38/month) for 5,000 req/s** and **3 × t4g.micro (US$ 151/month, SP: US$ 162) for 20,000 req/s**, against US$ 270 for Java and US$ 547 for Python at the same load.
+With 0.4.1, EC2 comes to **2 × t4g.micro (US$ 38/month) for 5,000 req/s** and **3 × t4g.micro (US$ 151/month, SP: US$ 162) for 20,000 req/s**, against US$ 270 for Java and US$ 547 for Python at the same load.
 
 #### What 10,000 req/s costs for a whole month
 
-The t4g.micro list price (US$ 6.13/month in the US, US$ 9.78 in São Paulo) only applies to a nearly idle instance, below its 10% CPU baseline. Serving 10,000 req/s nonstop, v3 uses 1.77 cores (1.75–1.86 across 3 runs) and AWS bills the unlimited-mode CPU surplus:
+The t4g.micro list price (US$ 6.13/month in the US, US$ 9.78 in São Paulo) only applies to a nearly idle instance, below its 10% CPU baseline. Serving 10,000 req/s nonstop, the 0.4.1 version uses 1.77 cores (1.75–1.86 across 3 runs) and AWS bills the unlimited-mode CPU surplus:
 
 | | US (us-east-1) | Brazil (sa-east-1, São Paulo) |
 |---|---|---|
 | 1 × t4g.micro at 10,000 req/s, measured (no redundancy) | US$ 52/month | US$ 56/month |
-| **Go v3: 2 × t4g.micro** (redundancy and 30% headroom) | **US$ 76/month** | **US$ 83/month** |
+| **Go 0.4.1: 2 × t4g.micro** (redundancy and 30% headroom) | **US$ 76/month** | **US$ 83/month** |
 | Java: 5 × t4g.small | US$ 135/month | US$ 172/month |
 | Python: 12 × t4g.micro | US$ 273/month | US$ 317/month |
 
@@ -78,17 +78,17 @@ The t4g.micro list price (US$ 6.13/month in the US, US$ 9.78 in São Paulo) only
 
 #### Total cost with the database (RDS PostgreSQL)
 
-Postgres CPU per request was similar for every implementation, 0.17 to 0.21 ms measured at 1,200 req/s, because the queries are the same. At 10,000 req/s Postgres used **1.5 of 2 cores** (1.45–1.64 across v3's 3 runs). What differs between languages is how many connections the fleet opens:
+Postgres CPU per request was similar for every implementation, 0.17 to 0.21 ms measured at 1,200 req/s, because the queries are the same. At 10,000 req/s Postgres used **1.5 of 2 cores** (1.45–1.64 across the 0.4.1 version's 3 runs). What differs between languages is how many connections the fleet opens:
 
 | For 10,000 req/s | Replicas | Pool per replica | Database connections | RDS needed |
 |---|---|---|---|---|
-| Go v3 | 2 | 8 | **16** | db.t4g.micro |
+| Go 0.4.1 | 2 | 8 | **16** | db.t4g.micro |
 | Java | 5 | 8 (fixed, always open) | 40 | db.t4g.micro |
 | Python | 12 | 2 workers × 4 | **96**, above the 80 budget | db.t4g.small (or PgBouncer) |
 
 RDS T4g also runs in unlimited mode: hourly price plus US$ 0.075 per vCPU-hour above baseline (micro 10% × 2 = 0.2 core; small 20% × 2 = 0.4). Storage: 20 GB gp3 (US$ 2.30/month in the US, US$ 4.38 in São Paulo). Single-AZ.
 
-| 10,000 req/s, per month | Go v3 | Java | Python |
+| 10,000 req/s, per month | Go 0.4.1 | Java | Python |
 |---|---|---|---|
 | **US** · EC2 | US$ 75.63 | US$ 135.20 | US$ 273.31 |
 | **US** · RDS + storage | US$ 85.16 (micro) | US$ 85.16 (micro) | US$ 85.89 (small) |
@@ -97,7 +97,7 @@ RDS T4g also runs in unlimited mode: hourly price plus US$ 0.075 per vCPU-hour a
 | **Brazil** · RDS + storage | US$ 100.38 (micro) | US$ 100.38 (micro) | US$ 114.98 (small) |
 | **Brazil · total** | **US$ 183.31** | US$ 272.08 | US$ 432.09 |
 
-With the database included, Go is **27% cheaper than Java in the US and 33% in São Paulo**, and **55% to 58% cheaper than Python**. The database costs as much as the whole Go fleet; for Go, optimizing queries (like v3's `LEFT JOIN LATERAL`) is worth as much as optimizing the application. With Multi-AZ, RDS doubles for everyone.
+With the database included, Go is **27% cheaper than Java in the US and 33% in São Paulo**, and **55% to 58% cheaper than Python**. The database costs as much as the whole Go fleet; for Go, optimizing queries (like the 0.4.1 version's `LEFT JOIN LATERAL`) is worth as much as optimizing the application. With Multi-AZ, RDS doubles for everyone.
 
 Not measured: **MySQL** (the specification uses Postgres), the real `max_connections` of an RDS instance (AWS subtracts reserved memory, so a db.t4g.micro default lands below 112), and database load above 10,000 req/s: at 20,000 req/s Postgres would need about 3 cores, more than any 2-vCPU RDS T4g provides, and that range was not tested.
 

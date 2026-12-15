@@ -11,6 +11,8 @@ metadata:
 
 A Go service talks to Postgres through a pool, and the pool's settings decide how the service fails under load. Postgres caps connections with `max_connections` (100 by default), and every connection is a server process, so the number that matters is the total across every pod, not one pod's. Get the pool wrong and the failures show up at the worst moment: "too many clients" during an autoscaling event, a reconnect storm every hour, requests queued in memory while the database is already saturated, prepared statements that break behind PgBouncer, advisory locks that never release. This skill fixes which driver and pool you use and how you size and configure it. Writing queries and transactions, and running migrations, are separate decisions.
 
+Database side: the engine-level reasoning lives in [db-skills](https://github.com/rafapeixer/db-skills), which applies to any language. Use `db-connection-budget` and `pg-connections` for the fleet-wide connection budget, PgBouncer and RDS Proxy, and `pg-throughput-per-connection` for getting more work out of each connection. This skill covers only the Go side: pgx, `pgxpool` and its settings.
+
 ## The rule
 
 1. Use `pgxpool.Pool` from `github.com/jackc/pgx/v5` at v5.9.2 or later, not `database/sql` with the pgx `stdlib` driver.
